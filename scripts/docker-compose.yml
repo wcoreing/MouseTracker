@@ -1,0 +1,39 @@
+version: '3.8'
+
+services:
+  # 方案1: 简单的Linux环境打包（推荐）
+  python-builder:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.simple
+    volumes:
+      - ../dist:/app/dist
+      - ../:/app
+    environment:
+      - PYTHONIOENCODING=utf-8
+      - QT_QPA_PLATFORM=offscreen
+    command: python scripts/build_windows.py
+
+  # 方案2: Wine模拟Windows环境（实验性）
+  wine-builder:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    volumes:
+      - ../dist:/app/dist
+      - ../:/app
+    environment:
+      - DISPLAY=:0
+    command: python scripts/build_windows.py
+    
+  # 开发环境容器
+  dev:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.simple
+    volumes:
+      - ../:/app
+    working_dir: /app
+    command: bash
+    stdin_open: true
+    tty: true
